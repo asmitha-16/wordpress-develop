@@ -847,7 +847,18 @@ class WP_REST_Request implements ArrayAccess {
 				}
 
 				/** @var mixed|WP_Error $sanitized_value */
-				$sanitized_value = call_user_func( $param_args['sanitize_callback'], $value, $this, $key );
+				if ( is_array( $value ) ) {
+	$sanitized_value = array_map(
+		function ( $item ) use ( $param_args, $key ) {
+			return call_user_func( $param_args['sanitize_callback'], $item, $this, $key );
+		},
+		$value
+	);
+} elseif ( is_object( $value ) || is_bool( $value ) || is_null( $value ) ) {
+	$sanitized_value = '';
+} else {
+	$sanitized_value = call_user_func( $param_args['sanitize_callback'], $value, $this, $key );
+}
 
 				if ( is_wp_error( $sanitized_value ) ) {
 					$invalid_params[ $key ]  = implode( ' ', $sanitized_value->get_error_messages() );
